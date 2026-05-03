@@ -4,7 +4,11 @@ pipeline {
         stage('Build & Deploy') {
             steps {
                 script {
-                    sh "sed -i 's/BUILD_VERSION/${BUILD_NUMBER}/' index.html"
+                    // Включаем UTF-8 локаль, чтобы sed не ломал русские буквы
+                    sh '''
+                        export LC_ALL=C.UTF-8
+                        sed -i "s/BUILD_VERSION/${BUILD_NUMBER}/" index.html
+                    '''
                     docker.build("myapp:${BUILD_NUMBER}")
                     sh 'docker stop running-app || true'
                     sh 'docker rm running-app || true'
